@@ -1,0 +1,103 @@
+@font-face { font-family: Outfit; src: url(outfit-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Outfit; src: url(outfit-200.woff2) format('woff2'); font-weight: 200; font-display: swap; }
+/* The outline of a picture, and the same one turned over for every second game. field.js draws the way into the dots around it. */
+:root { --shape: 93.4% 50.0%, 93.7% 55.8%, 94.2% 61.8%, 94.1% 68.3%, 92.8% 74.7%, 89.9% 80.6%, 85.3% 85.3%, 79.4% 88.3%, 72.9% 89.7%, 66.4% 89.6%, 60.4% 88.8%, 55.0% 87.9%, 50.0% 87.5%, 45.0% 87.6%, 39.7% 88.3%, 33.9% 88.9%, 27.5% 88.9%, 21.0% 87.7%, 15.0% 85.0%, 10.1% 80.6%, 6.7% 75.0%, 5.1% 68.6%, 5.2% 62.0%, 6.4% 55.7%, 8.3% 50.0%, 10.2% 44.8%, 12.0% 39.8%, 13.6% 34.9%, 15.4% 30.0%, 17.7% 25.2%, 20.8% 20.8%, 24.9% 17.3%, 29.7% 14.8%, 34.8% 13.3%, 39.9% 12.4%, 45.0% 11.7%, 50.0% 10.7%, 55.4% 9.3%, 61.3% 7.7%, 68.0% 6.7%, 74.9% 6.8%, 81.6% 8.8%, 87.3% 12.7%, 91.3% 18.3%, 93.5% 24.9%, 94.2% 31.7%, 93.9% 38.2%, 93.5% 44.3%; --turned: 6.6% 50.0%, 6.3% 55.8%, 5.8% 61.8%, 5.9% 68.3%, 7.2% 74.7%, 10.1% 80.6%, 14.7% 85.3%, 20.6% 88.3%, 27.1% 89.7%, 33.6% 89.6%, 39.6% 88.8%, 45.0% 87.9%, 50.0% 87.5%, 55.0% 87.6%, 60.3% 88.3%, 66.1% 88.9%, 72.5% 88.9%, 79.0% 87.7%, 85.0% 85.0%, 89.9% 80.6%, 93.3% 75.0%, 94.9% 68.6%, 94.8% 62.0%, 93.6% 55.7%, 91.7% 50.0%, 89.8% 44.8%, 88.0% 39.8%, 86.4% 34.9%, 84.6% 30.0%, 82.3% 25.2%, 79.2% 20.8%, 75.1% 17.3%, 70.3% 14.8%, 65.2% 13.3%, 60.1% 12.4%, 55.0% 11.7%, 50.0% 10.7%, 44.6% 9.3%, 38.7% 7.7%, 32.0% 6.7%, 25.1% 6.8%, 18.4% 8.8%, 12.7% 12.7%, 8.7% 18.3%, 6.5% 24.9%, 5.8% 31.7%, 6.1% 38.2%, 6.5% 44.3%; }
+:root { --ground: #080c0f; --ink: #eaf0f3; --light: #84cee0; --side: clamp(20px, 5vw, 72px); --wide: min(100vw, (100svh - 118px) / .625); --peek: calc(var(--wide) * .2); color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; padding: 0; font: inherit; }
+html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { position: relative; isolation: isolate; font: 400 1.0625rem/1.5 Outfit, system-ui, sans-serif; letter-spacing: .01em; overflow-x: clip; }
+img, svg { display: block; max-width: 100%; height: auto; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: underline 1px #eaf0f36b; text-underline-offset: .32em; }
+a:hover { text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid var(--light); outline-offset: 8px; border-radius: 2px; }
+.state { color: var(--light); }
+.name span, .home-link span, .aside { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+/* The dots lie behind the whole page. */
+.field { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
+.field canvas { position: absolute; top: 0; left: 0; animation: rise 1.2s ease-out; }
+.field img { position: absolute; top: 0; width: 100%; height: 100svh; object-fit: cover; object-position: 100% 0; }
+.field canvas.leaving { opacity: 0; transition: opacity .6s; }
+@keyframes rise { from { opacity: 0; } }
+
+/* First screen. The sentence stands first; the name is first in the text. It leaves room for the start of the first game. */
+.first { min-height: calc(100svh - var(--peek)); padding: var(--side) var(--side) clamp(20px, 2.6vw, 48px); display: grid; grid-template: "who" 1fr "name" auto / 1fr; gap: 24px; }
+.who { grid-area: who; }
+.name { grid-area: name; width: min(100%, 60vw, 940px); }
+.name svg { width: 100%; }
+.name a { display: block; }
+
+/* One game: its picture, and a line of text under it. The picture brings its own margin, in which it falls away into the dots.
+   It is as large as the screen allows together with the text. The next one stands a little to the other side. */
+.game { --lean: .6; display: grid; grid-template: "shot shot" auto "title about" auto / 1fr auto; column-gap: 32px; align-items: start; }
+main > .game:nth-of-type(even) { --lean: .4; --shape: var(--turned); }
+main { overflow-x: clip; }
+.game + .game { margin-top: clamp(90px, 16vh, 180px); }
+.game h1, .game h2 { grid-area: title; font-weight: 200; font-size: clamp(2.6rem, 5.6vw, 5.4rem); line-height: 1; letter-spacing: 0; padding-left: var(--side); margin: 0 0 0 -.045em; }
+.game h1, .game h2, .about { position: relative; z-index: 1; }
+.about { grid-area: about; padding-right: var(--side); margin-top: 4px; }
+.shot { grid-area: shot; display: block; position: relative; isolation: isolate; container-type: inline-size; width: var(--wide); margin-left: calc((100% - var(--wide)) * var(--lean)); }
+.shot img { width: 100%; transition: opacity .25s; clip-path: polygon(var(--shape)); }
+.live .shot:not(.whole) img { opacity: 0; }
+/* Without the live dots, the way into the field comes from a still. It is turned over together with the outline. */
+html:not(.live) .shot::before { content: ''; position: absolute; z-index: -1; inset: -10cqw -16cqw -8cqw; pointer-events: none; background: var(--still) 0 0 / 100% 100% no-repeat; animation: rise .5s; }
+main > .game:nth-of-type(even) .shot::before { transform: scaleX(-1); }
+
+.end { padding: clamp(120px, 22vh, 220px) var(--side) var(--side); }
+.end p { display: flex; justify-content: space-between; }
+
+/* A page that was not found */
+.lost { min-height: 100svh; grid-template: "." 1fr "name" auto "message" auto / 1fr; }
+.message { grid-area: message; margin-top: 24px; }
+.message > div { display: inline-block; }
+.message p:last-child { margin-top: 1em; }
+
+/* The game's own page, on twelve columns between the same margins */
+.home-link { padding: clamp(24px, 3vw, 40px) var(--side) clamp(56px, 10vh, 110px); }
+.home-link a { display: inline-block; }
+.home-link svg { width: 168px; }
+.how, .facts { margin: clamp(72px, 10vw, 140px) var(--side) 0; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
+.how p:first-child { grid-column: 1 / span 5; }
+.how p + p { grid-column: 8 / span 5; }
+.screens { margin: clamp(72px, 10vw, 140px) var(--side) 0; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: start; }
+.screens img { width: 100%; border-radius: 6.5%/4.2%; }
+.screens p { position: relative; z-index: 1; margin-top: 1em; font-weight: 200; font-size: clamp(1.5rem, 2.7vw, 2.5rem); line-height: 1.15; text-wrap: balance; }
+.screens li:nth-child(1) { grid-column: 1 / span 5; }
+.screens li:nth-child(2) { grid-column: 8 / span 4; margin-top: 16vw; }
+.screens li:nth-child(3) { grid-column: 2 / span 5; margin-top: 7vw; }
+.screens li:nth-child(4) { grid-column: 9 / span 4; margin-top: 23vw; }
+.facts ul { grid-column: 1 / span 6; display: grid; gap: .55em; align-content: start; }
+.facts div { grid-column: 8 / span 5; }
+.facts p + p { margin-top: 1em; }
+
+/* The still border makes room for the text, as the live one does. */
+html:not(.live) :is(.game, .screens) [data-quiet] { display: inline-block; background: var(--ground); box-shadow: 0 0 14px 16px var(--ground); }
+
+@media (max-aspect-ratio: 1/1) { .game h1, .game h2 { margin-top: 104px; } .about { margin-top: 108px; } }
+@media (max-width: 45rem) {
+  body { font-size: 1rem; }
+  :root { --side: 24px; --wide: 121vw; --peek: 200px; }
+  .first { padding: 28px var(--side) 36px; }
+  .name { width: 100%; }
+  main > .game:nth-of-type(n) { --lean: .5; grid-template: "title" auto "shot" auto "about" auto / 1fr; }
+  .game h1, .game h2 { margin: 0 0 96px; }
+  .game h1, .game h2, .about { padding: 0 var(--side); }
+  .about { margin-top: 104px; }
+  .game h1 { margin-bottom: 124px; }
+  .game h1 ~ .about { margin-top: 152px; }
+  main > .game:nth-of-type(n) .shot { --shape: 0.0% 16.1%, 6.2% 15.3%, 12.5% 14.4%, 18.8% 13.3%, 25.0% 12.2%, 31.2% 10.9%, 37.5% 9.5%, 43.8% 8.1%, 50.0% 6.7%, 56.2% 5.2%, 62.5% 3.9%, 68.8% 2.6%, 75.0% 1.5%, 81.2% 0.5%, 87.5% 0.0%, 93.8% 0.0%, 100.0% 0.0%, 100.0% 89.7%, 93.8% 90.1%, 87.5% 90.6%, 81.2% 91.3%, 75.0% 92.1%, 68.8% 93.0%, 62.5% 94.0%, 56.2% 95.0%, 50.0% 96.2%, 43.8% 97.3%, 37.5% 98.4%, 31.2% 99.5%, 25.0% 100.0%, 18.8% 100.0%, 12.5% 100.0%, 6.2% 100.0%, 0.0% 100.0%; }
+  main > .game:nth-of-type(even) .shot { --shape: 0.0% 0.0%, 6.2% 0.0%, 12.5% 0.0%, 18.8% 0.5%, 25.0% 1.5%, 31.2% 2.6%, 37.5% 3.9%, 43.8% 5.2%, 50.0% 6.7%, 56.2% 8.1%, 62.5% 9.5%, 68.8% 10.9%, 75.0% 12.2%, 81.2% 13.3%, 87.5% 14.4%, 93.8% 15.3%, 100.0% 16.1%, 100.0% 100.0%, 93.8% 100.0%, 87.5% 100.0%, 81.2% 100.0%, 75.0% 100.0%, 68.8% 99.5%, 62.5% 98.4%, 56.2% 97.3%, 50.0% 96.2%, 43.8% 95.0%, 37.5% 94.0%, 31.2% 93.0%, 25.0% 92.1%, 18.8% 91.3%, 12.5% 90.6%, 6.2% 90.1%, 0.0% 89.7%; }
+  main > .game:nth-of-type(n) a.shot { --shape: 0.0% 13.6%, 6.2% 13.3%, 12.5% 12.8%, 18.8% 12.3%, 25.0% 11.8%, 31.2% 11.1%, 37.5% 10.5%, 43.8% 9.8%, 50.0% 9.2%, 56.2% 8.5%, 62.5% 7.8%, 68.8% 7.2%, 75.0% 6.7%, 81.2% 6.2%, 87.5% 5.8%, 93.8% 5.5%, 100.0% 5.3%, 100.0% 86.6%, 93.8% 86.8%, 87.5% 87.1%, 81.2% 87.5%, 75.0% 88.0%, 68.8% 88.5%, 62.5% 89.1%, 56.2% 89.8%, 50.0% 90.5%, 43.8% 91.1%, 37.5% 91.8%, 31.2% 92.4%, 25.0% 93.1%, 18.8% 93.6%, 12.5% 94.1%, 6.2% 94.6%, 0.0% 94.9%; }
+  main > .game:nth-of-type(even) a.shot { --shape: 0.0% 5.3%, 6.2% 5.5%, 12.5% 5.8%, 18.8% 6.2%, 25.0% 6.7%, 31.2% 7.2%, 37.5% 7.8%, 43.8% 8.5%, 50.0% 9.2%, 56.2% 9.8%, 62.5% 10.5%, 68.8% 11.1%, 75.0% 11.8%, 81.2% 12.3%, 87.5% 12.8%, 93.8% 13.3%, 100.0% 13.6%, 100.0% 94.9%, 93.8% 94.6%, 87.5% 94.1%, 81.2% 93.6%, 75.0% 93.1%, 68.8% 92.4%, 62.5% 91.8%, 56.2% 91.1%, 50.0% 90.5%, 43.8% 89.8%, 37.5% 89.1%, 31.2% 88.5%, 25.0% 88.0%, 18.8% 87.5%, 12.5% 87.1%, 6.2% 86.8%, 0.0% 86.6%; }
+  a.shot { --wide: 100vw; }
+  html:not(.live) .shot::before { inset: -26cqw 8.678cqw -26cqw; background-image: var(--still-narrow); }
+  html:not(.live) a.shot::before { inset: -20cqw 0 -20cqw; }
+  .how, .facts, .screens { display: block; }
+  .how p + p, .facts div { margin-top: 1.2em; }
+  .screens li:nth-child(n + 2) { margin-top: 72px; }
+  .screens li:nth-child(even) { margin-left: 22%; }
+  .screens li:nth-child(3) { margin-right: 11%; }
+  .facts div { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .field canvas { animation: none; } .shot img { transition: none; } }
